@@ -1,27 +1,29 @@
-import { Request, Response, NextFunction } from "express";
-import { HTTP_STATUS } from "../../../constants/httpConstants";
-import { buildError } from "../errors/errors";
+import { RequestHandler } from "express";
+import { AuthorizationError } from "../errors/errors";
 import { UserRole } from "../models/interfaces";
 
-interface AuthorizeOptions {
-    hasRole: Exclude<UserRole, undefined>[];
+interface AuthorizationOptions {
+  hasRole: Array<Exclude<UserRole, undefined>>;
 }
 
-export const isAuthorized =
-    ({ hasRole }: AuthorizeOptions) =>
-    (req: Request, res: Response, next: NextFunction) => {
-        const forbidden = (message: string, code: "ROLE_NOT_FOUND" | "INSUFFICIENT_ROLE") =>
-            res.status(HTTP_STATUS.FORBIDDEN).json(buildError(message, code));
+const isAuthorized = (opts: AuthorizationOptions): RequestHandler => {
+  return (req, res, next): void => {
+    try {
+      const role = (res.locals.role ?? req.user?.role) as UserRole;
 
-        const role = req.user?.role;
+      if (!role) {
+        throw new AuthorizationError("Forbidden: No role found", "ROLE_NOT_FOUND");
+      }
 
-        if (!role) {
-            return forbidden("Forbidden: No role found", "ROLE_NOT_FOUND");
-        }
+      if (!opts.hasRole.includes(role as Exclude<UserRole, undefined>)) {
+        throw new AuthorizationError("Forbidden: Insufficient role", "INSUFFICIENT_ROLE");
+      }
 
-        if (!hasRole.includes(role)) {
-            return forbidden("Forbidden: Insufficient role", "INSUFFICIENT_ROLE");
-        }
+      next();
+    } catch (error) {
+      next(error);
+    }
+  };
+};
 
-        return next();
-    };
+export default isAuthorized;

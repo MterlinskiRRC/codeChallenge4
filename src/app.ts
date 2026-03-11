@@ -1,8 +1,8 @@
 import express from "express";
 import projectRoutes from "./api/v1/routes/projectRoutes";
-import adminRoutes from "./api/v1/routes/adminRoutes";
 import { HTTP_STATUS } from "./constants/httpConstants";
 import { UserRole } from "./api/v1/models/interfaces";
+
 
 declare global {
     namespace Express {

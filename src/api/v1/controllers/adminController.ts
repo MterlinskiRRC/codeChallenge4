@@ -37,7 +37,7 @@ export const signInHandler = async (req: Request, res: Response) => {
     }
 };
 
-export const setCustomClaims = async (req: Request, res: Response) => {
+export const setCustomClaimsHandler = async (req: Request, res: Response) => {
     const { uid, role } = req.body;
 
     if (!uid || !role) {

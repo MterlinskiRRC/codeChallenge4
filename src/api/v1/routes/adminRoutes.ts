@@ -1,19 +1,20 @@
+console.log("ADMIN ROUTES LOADED");
 import { Router } from "express";
-import { setCustomClaims, signInHandler } from "../controllers/adminController";
-import { authenticate } from "../middleware/authenticate";
-import { isAuthorized } from "../middleware/authorize";
+import authenticate from "../middleware/authenticate";
+import isAuthorized from "../middleware/authorize";
+import { setCustomClaimsHandler } from "../controllers/adminController";
 
 const router = Router();
 
-// POST /api/v1/admin/signIn
-router.post("/signIn", signInHandler);
+router.get("/debug", (req, res) => {
+  res.send("Admin router is working");
+})
 
-// POST /api/v1/admin/setCustomClaims (admin only)
 router.post(
-    "/setCustomClaims",
-    authenticate,
-    isAuthorized({ hasRole: ["admin"] }),
-    setCustomClaims
+  "/setCustomClaims",
+  authenticate,
+  isAuthorized({ hasRole: ["admin"] }),
+  setCustomClaimsHandler
 );
 
 export default router;

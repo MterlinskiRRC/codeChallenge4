@@ -50,7 +50,9 @@ export const signInWithEmailAndPassword = async (
     const payload = (await response.json()) as FirebaseSignInResponse | FirebaseErrorResponse;
 
     if (!response.ok) {
-        throw new Error(payload.error?.message || "Unable to sign in with Firebase");
+        const errorMessage =
+            "error" in payload ? payload.error?.message : undefined;
+        throw new Error(errorMessage || "Unable to sign in with Firebase");
     }
 
     return payload as FirebaseSignInResponse;
